@@ -1,13 +1,34 @@
 from modules.buzzer import Buzzer
 from modules.display import Display
-import uasyncio as asyncio
+from modules.motor import Motor
+from modules.error import MachineError
+import asyncio
+import time
 
 buzzer = Buzzer(13)
+time.sleep_ms(50)
 oled = Display(21, 22)
+time.sleep_ms(50)
+motor = Motor(rpwm=25, RenPin=26, LenPin=27)
 
 async def welcome():
     await asyncio.gather(
         oled.welcomeling(32, 8, 64, 48, "assets/logo.bin", 5.7),
         buzzer.EasyPlay([("C4", 0.5, 0.01), ("C4", 0.5, 0.01), ("G4", 0.5, 0.01), ("G4", 0.5, 0.01), ("A4", 0.5, 0.01), ("A4", 0.5, 0.01), ("G4", 0.5, 0.01)])
+        
+
     )
-asyncio.run(welcome())    
+async def main():
+    await welcome()
+    print("Testing crash sequence...")
+    await asyncio.sleep(1)
+    motor.SetSpeed(-35)
+
+try:
+    asyncio.run(main())
+except MachineError as err:
+    motor.SetSpeed(0)
+    err.save()
+    oled.fatal_screen(err.module)
+    asyncio.run(buzzer.EasyPlay([("C5", 0.3, 0.01), ("C5", 0.3, 0.01), ("C5", 0.3, 0.01),]))
+    raise
