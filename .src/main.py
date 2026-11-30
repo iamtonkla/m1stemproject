@@ -2,6 +2,7 @@ from modules.buzzer import Buzzer
 from modules.display import Display
 from modules.motor import Motor
 from modules.error import MachineError
+from modules.led import Led
 import asyncio
 import time
 
@@ -9,20 +10,21 @@ buzzer = Buzzer(13)
 time.sleep_ms(50)
 oled = Display(21, 22)
 time.sleep_ms(50)
-motor = Motor(rpwm=25, RenPin=26, LenPin=27)
+motor = Motor(rpwm=25, RenPin=26, LenPin=17)
+time.sleep_ms(50)
+led = Led(16, 27, 14)
 
 async def welcome():
     await asyncio.gather(
         oled.welcomeling(32, 8, 64, 48, "assets/logo.bin", 5.7),
-        buzzer.EasyPlay([("C4", 0.5, 0.01), ("C4", 0.5, 0.01), ("G4", 0.5, 0.01), ("G4", 0.5, 0.01), ("A4", 0.5, 0.01), ("A4", 0.5, 0.01), ("G4", 0.5, 0.01)])
-        
+        buzzer.EasyPlay([("C4", 0.5, 0.01), ("C4", 0.5, 0.01), ("G4", 0.5, 0.01), ("G4", 0.5, 0.01), ("A4", 0.5, 0.01), ("A4", 0.5, 0.01), ("G4", 0.5, 0.01)]),
+        led.control([(1, 0, 0), (0, 1, 0), (0, 0, 1), (1, 1, 5)], WaitTime=0.5)
 
     )
 async def main():
     await welcome()
-    print("Testing crash sequence...")
     await asyncio.sleep(1)
-    motor.SetSpeed(-35)
+    print("I saw the sign")
 
 try:
     asyncio.run(main())
