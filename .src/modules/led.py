@@ -7,17 +7,16 @@ class Led:
         self.red = Pin(R_Pin, Pin.OUT)
         self.yellow = Pin(Y_Pin, Pin.OUT)
         self.green = Pin(G_Pin, Pin.OUT)
-    async def control(self, status: list, WaitTime: float = 0.5):
+    async def control(self, usage: list):
         AllowedValue = (0, 1)
-        for item in status:
-            if len(item) != 3 or not all(v in AllowedValue for v in item):
-                raise MachineError(
-                    module="LED",
-                    reason="Expect status as a list of 3 1s and 0s instead got",
-                    value=status
-            )
-            rStat, yStat, gStat = item
-            self.red.value(rStat)
-            self.yellow.value(yStat)
-            self.green.value(gStat)
-            await asyncio.sleep(WaitTime)
+        for status in usage:
+            rStat, yStat, gStat, WaitTime = status
+            if len(usage) != 4 :
+                raise MachineError(module = "LED", reason = "Expect rStat, yStat, gStat, WaitTime instead got", value = status)
+            elif rStat not in AllowedValue or yStat not in AllowedValue or gStat not in AllowedValue:
+                raise MachineError(module = "LED", reason = "Expect rStat, yStat, gStat as 1 or 0, instead got", value = status)
+            else:
+                self.red.value(rStat)
+                self.yellow.value(yStat)
+                self.green.value(gStat)
+                await asyncio.sleep(WaitTime)
