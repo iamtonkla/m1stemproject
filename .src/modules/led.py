@@ -12,8 +12,10 @@ class Led:
         for status in usage:
             rStat, yStat, gStat, WaitTime = status
             if len(usage) != 4 :
+                self.red.value(1)
                 raise MachineError(module = "LED", reason = "Expect rStat, yStat, gStat, WaitTime instead got", value = status)
             elif rStat not in AllowedValue or yStat not in AllowedValue or gStat not in AllowedValue:
+                self.red.value(1)
                 raise MachineError(module = "LED", reason = "Expect rStat, yStat, gStat as 1 or 0, instead got", value = status)
             else:
                 self.red.value(rStat)
