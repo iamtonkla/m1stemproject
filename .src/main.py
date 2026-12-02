@@ -24,12 +24,12 @@ async def welcome():
 async def main():
     await welcome()
     await asyncio.sleep(1)
-    print("I saw the sign")
+    await motor.SetSpeed(20)
 
 try:
     asyncio.run(main())
 except MachineError as err:
-    motor.SetSpeed(0)
+    motor.EmerStop()
     err.save()
     oled.fatal_screen(err.module)
     asyncio.run(buzzer.EasyPlay([("C5", 0.3, 0.01), ("C5", 0.3, 0.01), ("C5", 0.3, 0.01),]))
