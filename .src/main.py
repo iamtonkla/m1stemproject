@@ -6,13 +6,13 @@ from modules.led import Led
 import asyncio
 import time
 
-buzzer = Buzzer(pin = 13)
+buzzer = Buzzer(pin = 26)
 time.sleep_ms(50)
 oled = Display(SDA = 21, SCL = 22)
 time.sleep_ms(50)
-motor = Motor(rpwm=25, RenPin=26, LenPin=17)
+motor = Motor(rpwm=13, RenPin=19, LenPin=23)
 time.sleep_ms(50)
-led = Led(R_Pin = 16, Y_Pin = 27,G_Pin = 14)
+led = Led(R_Pin = 14, Y_Pin = 27,G_Pin = 25)
 
 async def welcome():
     await asyncio.gather(
