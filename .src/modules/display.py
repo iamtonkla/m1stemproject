@@ -31,4 +31,12 @@ class Display:
         if module:
             self.oled.text(f"[{module}]", 0, 46, 1)
         self.oled.show()
-    
+    def status_screen(self, aqi: int, status: str, pm25: int, pm10: int, fan_pct: int, filter_pct: int):
+        self.oled.fill(0)
+        self.oled.text(f"AQI:{aqi} {status}", 0, 0, 1)
+        self.oled.hline(0, 11, 128, 1)
+        self.oled.text(f"PM2.5: {pm25} ug/m3", 0, 18, 1)
+        self.oled.text(f"PM10 : {pm10} ug/m3", 0, 30, 1)
+        self.oled.hline(0, 44, 128, 1)
+        self.oled.text(f"Fan:{fan_pct}% HEPA:{filter_pct}%", 0, 50, 1)
+        self.oled.show()
