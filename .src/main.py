@@ -15,7 +15,7 @@ motor = Motor(rpwm=13, RenPin=19, LenPin=23)
 time.sleep_ms(10)
 led = Led(R_Pin = 14, Y_Pin = 27,G_Pin = 25)
 time.sleep_ms(10)
-sensor = Sensor(TxPin = 17, RxPin = 16, ResetPin = 18)
+sensor = Sensor(TxPin = 17, RxPin = 16)
 
 async def welcome():
     await asyncio.gather(

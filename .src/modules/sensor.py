@@ -4,11 +4,11 @@ from modules.pms5003 import PMS5003
 import asyncio
 
 class Sensor:
-    def __init__(self, TxPin: int, RxPin: int, ResetPin: int,id = 2, baudrate = 9600):
+    def __init__(self, TxPin: int, RxPin: int, id = 2, baudrate = 9600):
         self.uart = UART(id, baudrate=baudrate, tx=Pin(TxPin), rx=Pin(RxPin), rxbuf=1024)
         self.pms = PMS5003(
                 uart = self.uart,
-                pin_reset = Pin(ResetPin),
+                pin_reset = None,
                 pin_enable = None,
                 mode = "active"
         )
@@ -26,3 +26,4 @@ class Sensor:
     def flush(self):
         while self.uart.any():
             self.uart.read(self.uart.any())
+    
