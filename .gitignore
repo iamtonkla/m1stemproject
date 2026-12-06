@@ -4,3 +4,4 @@
 *.mpy
 *.bin
 *.log
+typings/
