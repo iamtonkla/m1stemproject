@@ -21,9 +21,9 @@ async def welcome():
     await asyncio.gather(
         oled.welcomeling(32, 8, 64, 48, "assets/logo.bin", 5.7),
         buzzer.EasyPlay([("C4", 0.5, 0.01), ("C4", 0.5, 0.01), ("G4", 0.5, 0.01), ("G4", 0.5, 0.01), ("A4", 0.5, 0.01), ("A4", 0.5, 0.01), ("G4", 0.5, 0.01)]),
-        led.control([(1, 0, 0, 0.5), (0, 1, 0, 0.5), (0, 0, 1, 0.5), (1, 1, 1, 0.5)]),
-        sensor.flush()
+        led.control([(1, 0, 0, 0.5), (0, 1, 0, 0.5), (0, 0, 1, 0.5), (1, 1, 1, 0.5)])
     )
+    sensor.flush()
 async def main():
     await welcome()
     await asyncio.sleep_ms(10)
