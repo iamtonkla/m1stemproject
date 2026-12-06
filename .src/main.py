@@ -35,7 +35,7 @@ async def main():
             status="TEST",
             pm25=pm25,
             pm10=pm10,
-            fan_pct=0,
+            fan_pct=motor.CurrentSpeed,
             filter_pct=100
         )
         await asyncio.sleep_ms(100)
