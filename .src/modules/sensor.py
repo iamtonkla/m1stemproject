@@ -20,8 +20,8 @@ class Sensor:
         except RuntimeError as err:
             raise MachineError(module="sensor", reason=str(err), value=None)
         data = []
-        data.append(read.pm_ug_per_m3(2.5))
-        data.append(read.pm_ug_per_m3(10))
+        data.append(read.pm_ug_per_m3(2.5, atmospheric_environment = True))
+        data.append(read.pm_ug_per_m3(10, atmospheric_environment = True))
         return data
     def flush(self):
         while self.uart.any():
