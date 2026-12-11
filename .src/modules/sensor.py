@@ -1,4 +1,4 @@
-from machine import Pin, UART
+from machine import Pin, UART # type: ignore
 from modules.error import MachineError
 from modules.pms5003 import PMS5003
 import asyncio

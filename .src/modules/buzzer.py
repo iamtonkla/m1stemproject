@@ -1,5 +1,5 @@
-from machine import Pin, PWM
-import uasyncio as asyncio
+from machine import Pin, PWM # type: ignore
+import uasyncio as asyncio # type: ignore
 class Buzzer:
     melody = {
         "C4" : 262,

@@ -1,4 +1,4 @@
-import time
+import time # type: ignore
 
 class MachineError(Exception):
     def __init__(self, module: str, reason: str, value=None):

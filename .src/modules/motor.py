@@ -1,7 +1,7 @@
-from machine import Pin, PWM
+from machine import Pin, PWM # type: ignore
 from modules.error import MachineError
 import asyncio
-import time
+import time # type: ignore
 
 class Motor:
     #BTS7960

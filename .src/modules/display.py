@@ -1,7 +1,7 @@
-from machine import Pin, SoftI2C
+from machine import Pin, SoftI2C # type: ignore
 import ssd1306 #type:ignore
 import asyncio
-import framebuf
+import framebuf # type: ignore
 
 class Display:
     def __init__(self, SDA: int, SCL: int, width = 128, height = 64, freq = 400000):

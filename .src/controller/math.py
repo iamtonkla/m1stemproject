@@ -1,5 +1,3 @@
-#TODO: Min-Max Linear Range Mapping with Boundary Clamping
-#TODO: Hysteresis Thresholding (Schmitt Trigger Deadband)
 #TODO: First-Order Difference / Rate-of-Change
 #TODO: Discrete-Time Numerical Integration
 #TODO: Exponential Decay Model & Linear Extrapolation
@@ -15,10 +13,11 @@ class Math:
         self.MachineIN = MachineIN.copy() if MachineIN is not None else Template
         self.Pollu25 = float(self.MachineIN.get("PM25", 0) or 0)
         self.Pollu10 = self.MachineIN.get("PM10", 0)
-    def RequestUpdate(self, ResultType: str, Value: int):
+    def RequestUpdate(self, ResultType: str, Value):
         result = {
             "AQI": 0,
-            "Speed": 0
+            "Speed": 0,
+            "LED": "?"
         }
         if ResultType == "AQI":
             result.update({"AQI": Value})
@@ -85,3 +84,24 @@ class Math:
         CalcSpeed = 20 + (((Clamp - 12) * (100 - 20)) / (150 - 12))
         FanSpeed = round(CalcSpeed)
         return(self.RequestUpdate(ResultType = "Speed", Value = FanSpeed))
+    def Hysteresis(self):
+        if not hasattr(self, "BeforeStatus"):
+            self.Status = "Green"
+        Status = self.Status
+        if Status == "Green":
+            if self.Before25 > 40:
+                Status = "Red"
+            elif self.Before25 > 27:
+                Status = "Yellow"
+        elif Status == "Yellow":
+            if self.Before25 > 40:
+                Status = "Red"
+            elif self.Before25 < 23:
+                Status = "Green"
+        else:
+            if self.Before25 < 23:
+                Status = "Green"
+            elif self.Before25 < 35:
+                Status = "Yellow"
+        self.Status = Status
+        return self.RequestUpdate(ResultType = "LED", Value = Status)

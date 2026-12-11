@@ -1,4 +1,4 @@
-from machine import Pin
+from machine import Pin # type: ignore
 import asyncio
 from modules.error import MachineError
 
