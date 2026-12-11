@@ -1,4 +1,3 @@
-#TODO: Exponential Moving Average (EMA)
 #TODO: Min-Max Linear Range Mapping with Boundary Clamping
 #TODO: Hysteresis Thresholding (Schmitt Trigger Deadband)
 #TODO: First-Order Difference / Rate-of-Change
@@ -18,11 +17,16 @@ class Math:
         self.Pollu10 = self.MachineIN.get("PM10", 0)
     def RequestUpdate(self, ResultType: str, Value: int):
         result = {
-            "AQI": 0
+            "AQI": 0,
+            "Speed": 0
         }
         if ResultType == "AQI":
             result.update({"AQI": Value})
-    def ema(self, AlphaUP = 0.3, AlphaDOWN = 0.1):
+        if ResultType == "Speed":
+            result.update({"Speed": Value})
+    def ema(self):
+        AlphaUP = 0.3
+        AlphaDOWN = 0.1
         Pollu25 = self.Pollu25
         Pollu10 = self.Pollu10
         if not hasattr(self, "Before25"):
@@ -76,3 +80,8 @@ class Math:
         AQI25 = round((IHi25 - ILo25) / (Hi25 - Lo25) * (Pollu25 - Lo25) + ILo25)
         AQI10 = round((IHi10 - ILo10) / (Hi10 - Lo10) * (Pollu10 - Lo10) + ILo10)
         return(self.RequestUpdate(ResultType = "AQI", Value = max(AQI10, AQI25)))
+    def LinearRange(self):
+        Clamp = min(max(self.Pollu25, 12), 150)
+        CalcSpeed = 20 + (((Clamp - 12) * (100 - 20)) / (150 - 12))
+        FanSpeed = round(CalcSpeed)
+        return(self.RequestUpdate(ResultType = "Speed", Value = FanSpeed))
