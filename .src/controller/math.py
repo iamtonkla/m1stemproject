@@ -1,4 +1,3 @@
-#TODO: First-Order Difference / Rate-of-Change
 #TODO: Discrete-Time Numerical Integration
 #TODO: Exponential Decay Model & Linear Extrapolation
 #TODO: Cumulative Moving Average (CMA)
@@ -10,41 +9,52 @@ class Math:
             "speed": 0,
             "mode": ""
         }
-        self.MachineIN = MachineIN.copy() if MachineIN is not None else Template
-        self.Pollu25 = float(self.MachineIN.get("PM25", 0) or 0)
-        self.Pollu10 = self.MachineIN.get("PM10", 0)
-    def RequestUpdate(self, ResultType: str, Value):
-        result = {
+        self.MachineOUT = {
             "AQI": 0,
             "Speed": 0,
-            "LED": "?"
+            "LED": "i don't rlly know"
         }
+        self.MachineIN = MachineIN.copy() if MachineIN is not None else Template
+        self.Pollu25 = float(self.MachineIN.get("PM25", 0) or 0)
+        self.Pollu10 = int(self.MachineIN.get("PM10", 0) or 0)
+    def RequestUpdate(self, ResultType: str, Value):
         if ResultType == "AQI":
-            result.update({"AQI": Value})
+            self.MachineOUT.update({"AQI": Value})
         if ResultType == "Speed":
-            result.update({"Speed": Value})
+            self.MachineOUT.update({"Speed": Value})
+        if ResultType == "LED":
+            self.MachineOUT.update({"LED": Value})
+        return self.MachineOUT
     def ema(self):
         AlphaUP = 0.3
         AlphaDOWN = 0.1
-        Pollu25 = self.Pollu25
-        Pollu10 = self.Pollu10
-        if not hasattr(self, "Before25"):
-            self.Before25 = Pollu25
-            self.Before10 = Pollu10
+        if self.Pollu25 < 0 or self.Pollu25 > 188 or self.Pollu10 < 0 or self.Pollu10 > 357:
+            if hasattr(self, "Before25"):
+                self.Pollu25 = self.Before25
+                self.Pollu10 = self.Before10
+            else:
+                self.Pollu25 = 0.0
+                self.Pollu10 = 0
             return
-        if Pollu25 > self.Before25:
-            self.Pollu25 = AlphaUP * Pollu25 + (1 - AlphaUP) * self.Before25
+        if not hasattr(self, "Before25"):
+            self.Before25 = self.Pollu25
+            self.Before10 = self.Pollu10
+            return
+        if self.Pollu25 > self.Before25:
+            self.Pollu25 = AlphaUP * self.Pollu25 + (1 - AlphaUP) * self.Before25
         else:
-            self.Pollu25 = AlphaDOWN * Pollu25 + (1 - AlphaDOWN) * self.Before25
+            self.Pollu25 = AlphaDOWN * self.Pollu25 + (1 - AlphaDOWN) * self.Before25
+        self.Pollu25 = round(self.Pollu25, 1)
+        if self.Pollu10 > self.Before10:
+            self.Pollu10 = AlphaUP * self.Pollu10 + (1 - AlphaUP) * self.Before10
+        else:
+            self.Pollu10 = AlphaDOWN * self.Pollu10 + (1 - AlphaDOWN) * self.Before10
+        self.Pollu10 = round(self.Pollu10)
         self.Before25 = self.Pollu25
-        if Pollu10 > self.Before10:
-            self.Pollu10 = AlphaUP * Pollu10 + (1 - AlphaUP) * self.Before10
-        else:
-            self.Pollu10 = AlphaDOWN * Pollu10 + (1 - AlphaDOWN) * self.Before10
         self.Before10 = self.Pollu10
     def epa(self):
         Pollu25 = self.Pollu25
-        Pollu10 = self.Pollu10
+        Pollu10 = self.Pollu10 
         Hi25 = 0
         Lo25 = 0
         ILo25 = 0
@@ -80,28 +90,30 @@ class Math:
         AQI10 = round((IHi10 - ILo10) / (Hi10 - Lo10) * (Pollu10 - Lo10) + ILo10)
         return(self.RequestUpdate(ResultType = "AQI", Value = max(AQI10, AQI25)))
     def LinearRange(self):
-        Clamp = min(max(self.Pollu25, 12), 150)
+        Pollu25 = self.Pollu25
+        Clamp = min(max(Pollu25, 12), 150)
         CalcSpeed = 20 + (((Clamp - 12) * (100 - 20)) / (150 - 12))
         FanSpeed = round(CalcSpeed)
         return(self.RequestUpdate(ResultType = "Speed", Value = FanSpeed))
     def Hysteresis(self):
-        if not hasattr(self, "BeforeStatus"):
+        if not hasattr(self, "Status"):
             self.Status = "Green"
         Status = self.Status
+        Pollu25 = self.Pollu25
         if Status == "Green":
-            if self.Before25 > 40:
+            if Pollu25 > 40:
                 Status = "Red"
-            elif self.Before25 > 27:
+            elif Pollu25 > 27:
                 Status = "Yellow"
         elif Status == "Yellow":
-            if self.Before25 > 40:
+            if Pollu25 > 40:
                 Status = "Red"
-            elif self.Before25 < 23:
+            elif Pollu25 < 23:
                 Status = "Green"
         else:
-            if self.Before25 < 23:
+            if Pollu25 < 23:
                 Status = "Green"
-            elif self.Before25 < 35:
+            elif Pollu25 < 35:
                 Status = "Yellow"
         self.Status = Status
         return self.RequestUpdate(ResultType = "LED", Value = Status)
