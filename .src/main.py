@@ -4,8 +4,9 @@ from modules.motor import Motor
 from modules.error import MachineError
 from modules.led import Led
 from modules.sensor import Sensor
+from controller.math import Math
 import asyncio
-import time
+import time #type: ignore
 
 buzzer = Buzzer(pin = 26)
 time.sleep_ms(10)
@@ -28,17 +29,42 @@ async def main():
     await welcome()
     await asyncio.sleep_ms(10)
     await motor.SetSpeed(20)
+    TempPm25, TempPm10 = None, None
+    while TempPm25 is None or TempPm10 is None:
+        TempPm25, TempPm10 = await sensor.ReadData()
+        await asyncio.sleep_ms(200 )
+    math = Math({
+        "PM2.5": TempPm25,
+        "PM10": TempPm10,
+        "Speed": motor.CurrentSpeed,
+        "mode": "AUTO"
+    })
     while True:
-        pm25, pm10 = await sensor.ReadData()
-        oled.status_screen(
-            aqi=0,
-            status="TEST",
-            pm25=pm25,
-            pm10=pm10,
-            fan_pct=motor.CurrentSpeed,
-            filter_pct=100
-        )
-        await asyncio.sleep_ms(100)
+        PM25, PM10 = await sensor.ReadData()
+        if PM25 is not None and PM10 is not None:
+            math.InputUpdate({
+                "PM2.5": PM25,
+                "PM10": PM10,
+                "Speed": motor.CurrentSpeed,
+                "mode": "AUTO"
+            })
+            Out = math.RequestData()
+            await motor.SetSpeed(Out.get("Speed", 0))
+            oled.status_screen(
+                aqi=Out.get("AQI", 0),
+                status="TEST",
+                pm25=Out.get("PM2.5", 0),
+                pm10=Out.get("PM10", 0),
+                fan_pct=motor.CurrentSpeed,
+                filter_pct=100
+            )
+            if Out.get("LED") == "Green":
+                await led.control([(0, 0, 1, 0.1)])
+            elif Out.get("LED") == "Yellow":
+                await led.control([(0, 1, 0, 0.1)])
+            else:
+                await led.control([(1, 0, 0, 0.1)])
+        await asyncio.sleep(0.5)
 
 try:
     asyncio.run(main())
