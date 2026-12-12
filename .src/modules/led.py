@@ -10,8 +10,7 @@ class Led:
     async def control(self, usage: list):
         AllowedValue = (0, 1)
         for status in usage:
-            rStat, yStat, gStat, WaitTime = status
-            if len(usage) != 4 :
+            if len(status) != 4 :
                 self.red.value(1)
                 raise MachineError(module = "LED", reason = "Expect rStat, yStat, gStat, WaitTime instead got", value = status)
             elif rStat not in AllowedValue or yStat not in AllowedValue or gStat not in AllowedValue:
@@ -22,3 +21,4 @@ class Led:
                 self.yellow.value(yStat)
                 self.green.value(gStat)
                 await asyncio.sleep(WaitTime)
+            rStat, yStat, gStat, WaitTime = status
