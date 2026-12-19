@@ -1,9 +1,8 @@
-from micropython import kbd_intr
 import network
 import asyncio
 import urequests
 import json
-
+import wifimgr
 class Remote:
     def __init__(self):
         with open("wifi.json", "r") as f:
@@ -12,8 +11,7 @@ class Remote:
             self.SSIDLIST = data.get("SSID") #type: list
             self.PASSWORDLIST = data.get("PASSWORD") #type: list
     async def NetworkConfig(self):
-        WLANAP= network.WLAN(network.WLAN.IF_AP)
-        #Later
+        await wifimgr.start()
     async def STAConnect(self):
         for i in range(len(self.SSIDLIST)):
             WLANSTA = network.WLAN(network.WLAN.IF_STA)

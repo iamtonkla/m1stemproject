@@ -4,4 +4,5 @@
 *.mpy
 *.bin
 *.log
+*.json
 typings/
