@@ -1,11 +1,12 @@
 import network
 import asyncio
-import urequests
+import requests
 import json
 from controller import wifimgr
 class Remote:
     def __init__(self):
         self.load_wifi()
+        self.GetCredential()
     def load_wifi(self):
         with open("controller/wifi.json", "r") as f:
             data = json.load(f)
@@ -43,3 +44,26 @@ class Remote:
         if saved:
             self.load_wifi()
             return await self.STAConnect()
+    def GetCredential(self):
+        with open("controller/blynkcredential.json", "r") as f:
+            Credential = json.load(f) #type: dict
+        self.server = Credential.get("server_address") #type: str
+        self.token = Credential.get("token") #type: str
+    async def GetData(self, DataStream: int):
+        VirtualPin = f"v{DataStream}"
+        RAW = None
+        try:
+            RAW = requests.get(f"https://{self.server}/external/api/get?token={self.token}&{VirtualPin}")
+            Returned = RAW.text
+            return Returned
+        finally:
+            if RAW is not None:
+                RAW.close()
+    async def UpdateData(self, DataStream: int, Value):
+        VirtualPin = f"v{DataStream}"
+        RAW = None
+        try:
+            RAW = requests.get(f"https://{self.server}/external/api/update?token={self.token}&{VirtualPin}={Value}")
+        finally:
+            if RAW is not None:
+                RAW.close()
