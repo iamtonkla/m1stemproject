@@ -5,6 +5,7 @@ from modules.error import MachineError
 from modules.led import Led
 from modules.sensor import Sensor
 from controller.math import Math
+from controller.remote import Remote
 import asyncio
 import time #type: ignore
 
@@ -17,6 +18,7 @@ time.sleep_ms(10)
 led = Led(R_Pin = 14, Y_Pin = 27,G_Pin = 25)
 time.sleep_ms(10)
 sensor = Sensor(TxPin = 17, RxPin = 16)
+remote = Remote()
 
 async def welcome():
     await asyncio.gather(
@@ -32,13 +34,14 @@ async def main():
     TempPm25, TempPm10 = None, None
     while TempPm25 is None or TempPm10 is None:
         TempPm25, TempPm10 = await sensor.ReadData()
-        await asyncio.sleep_ms(200 )
+        await asyncio.sleep_ms(200)
     math = Math({
         "PM2.5": TempPm25,
         "PM10": TempPm10,
         "Speed": motor.CurrentSpeed,
         "mode": "AUTO"
     })
+    asyncio.create_task(remote.STAConnect())
     while True:
         PM25, PM10 = await sensor.ReadData()
         if PM25 is not None and PM10 is not None:
