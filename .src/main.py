@@ -7,7 +7,7 @@ from modules.sensor import Sensor
 from controller.math import Math
 from controller.remote import Remote
 import asyncio
-import time #type: ignore
+import time
 
 buzzer = Buzzer(pin = 26)
 time.sleep_ms(10)
@@ -42,6 +42,7 @@ async def main():
         "mode": "AUTO"
     })
     asyncio.create_task(remote.STAConnect())
+    UniversalCounter = 0
     while True:
         PM25, PM10 = await sensor.ReadData()
         if PM25 is not None and PM10 is not None:
@@ -67,6 +68,18 @@ async def main():
                 await led.control([(0, 1, 0, 0.1)])
             else:
                 await led.control([(1, 0, 0, 0.1)])
+            if remote.CheckConnection():
+                if UniversalCounter % 40 == 0:
+                    ReturnStatus = await remote.UpdateData({
+                        "PM2.5": Out.get("PM2.5", 0),
+                        "PM10": Out.get("PM10", 0),
+                        "AQI": Out.get("AQI", 0),
+                        "STATUS": "Good" if Out.get("LED") == "Green" else "Moderate" if Out.get("LED") == "Yellow" else "Poor",
+                        "HEALTH": 100
+                    })
+                    print("BLYNK!")
+                    print(ReturnStatus)
+        UniversalCounter += 1
         await asyncio.sleep(0.5)
 
 try:

@@ -70,7 +70,7 @@ class Math:
         self.Pollu10 = round(self.Pollu10)
         self.Before25 = self.Pollu25
         self.Before10 = self.Pollu10
-        self.OutputUpdate(ResultType = "PM2.5", Value = round(self.Pollu25, 1))
+        self.OutputUpdate(ResultType = "PM2.5", Value = round(self.Pollu25))
         self.OutputUpdate(ResultType = "PM10", Value = self.Pollu10)
         return
     def epa(self):
@@ -117,7 +117,7 @@ class Math:
     def LinearRange(self):
         Pollu25 = self.Pollu25
         Clamp = min(max(Pollu25, 12), 150)
-        CalcSpeed = 20 + (((Clamp - 12) * (100 - 20)) / (150 - 12))
+        CalcSpeed = 30 + (((Clamp - 12) * (65 - 30)) / (150 - 12))
         FanSpeed = round(CalcSpeed)
         return(self.OutputUpdate(ResultType = "Speed", Value = FanSpeed))
     def Hysteresis(self):
