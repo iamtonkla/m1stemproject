@@ -17,35 +17,47 @@ class Remote:
     async def NetworkConfig(self):
         return await wifimgr.start()
     async def STAConnect(self):
+        self.WLANSTA.active(True)
+        await asyncio.sleep(1)
+        available = {ap[0].decode() for ap in self.WLANSTA.scan()}
+        print("Visible networks:", available)
         for i in range(len(self.SSIDLIST)):
             SSID = self.SSIDLIST[i]
             PASSWORD = self.PASSWORDLIST[i]
-            WLANSTA = self.WLANSTA
-            if WLANSTA.isconnected():
-                return WLANSTA
+            if SSID not in available:
+                print(f"Skipping {SSID} (not in range)")
+                continue
+            if self.WLANSTA.isconnected():
+                return self.WLANSTA
             try:
-                WLANSTA.disconnect()
+                self.WLANSTA.disconnect()
             except OSError:
                 pass
-            WLANSTA.active(False)
-            await asyncio.sleep(0.2)
-            WLANSTA.active(True)
-            await asyncio.sleep(0.2)
-            WLANSTA.connect(f"{SSID}", f"{PASSWORD}")
-            while WLANSTA.status() == network.STAT_CONNECTING:
-                await asyncio.sleep(2)
-            if WLANSTA.status() == network.STAT_GOT_IP:
-                print(f"Connect to {SSID} sucessfully!")
-                return
-        print("Failed to connect to all added network, AP mode is now enabled")
-        try:
-            WLANSTA.disconnect()
-        except OSError:
-            pass
-        saved = await self.NetworkConfig()
-        if saved:
-            self.load_wifi()
-            return await self.STAConnect()
+            await asyncio.sleep(0.5)
+            self.WLANSTA.connect(SSID, PASSWORD)
+            for _ in range(10):
+                await asyncio.sleep(1)
+                if self.WLANSTA.isconnected():
+                    print(f"Connected to {SSID} successfully!")
+                    return self.WLANSTA
+                status = self.WLANSTA.status()
+                if status in (network.STAT_WRONG_PASSWORD, network.STAT_NO_AP_FOUND, network.STAT_CONNECT_FAIL):
+                    print(f"Failed to connect to {SSID} because {status}")
+                    break
+            else:
+                print(f"Failed to connect to {SSID} because timeout")
+            try:
+                self.WLANSTA.disconnect()
+            except OSError:
+                pass
+            await asyncio.sleep(0.5)
+        if not self.WLANSTA.isconnected():
+            print("AP")
+            saved = await self.NetworkConfig()
+            if saved:
+                self.load_wifi()
+                return await self.STAConnect()
+
     def GetCredential(self):
         with open("controller/blynkcredential.json", "r") as f:
             Credential = json.load(f) #type: dict
@@ -54,7 +66,7 @@ class Remote:
     async def GetData(self):
         RAW = None
         try:
-            gc.mem_free()
+            gc.collect()
             RAW = requests.get(f"http://{self.server}/external/api/get?token={self.token}&v3")
             Returned = (RAW.text, RAW.status_code)
             return Returned
@@ -67,9 +79,9 @@ class Remote:
     async def UpdateData(self,Value: dict):
         RAW = None
         try:
-            gc.mem_free()
-            RAW = requests.get(f"http://{self.server}/external/api/batch/update?token={self.token}&v0={Value.get('PM2.5')}&v1={Value.get('PM10')}&v2={Value.get('AQI')}&v4={Value.get('HEALTH')}&v5={Value.get('STATUS')}")
-            return RAW.status_code
+            gc.collect()
+            RAW = requests.get(f"http://{self.server}/external/api/batch/update?token={self.token}&v0={Value.get('PM2.5')}&v1={Value.get('PM10')}&v2={Value.get('AQI')}&v6={Value.get('HEALTH')}&v7={Value.get('STATUS')}")
+            return (RAW.status_code, RAW.text)
         except OSError as err:
             print(f"Blynk: {err}")
         finally:
