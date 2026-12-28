@@ -9,13 +9,16 @@ class Remote:
         self.load_wifi()
         self.GetCredential()
         self.WLANSTA = network.WLAN(network.WLAN.IF_STA)
+
     def load_wifi(self):
         with open("controller/wifi.json", "r") as f:
             data = json.load(f)
         self.SSIDLIST = data.get("SSID", [])
         self.PASSWORDLIST = data.get("PASSWORD", [])
+
     async def NetworkConfig(self):
         return await wifimgr.start()
+
     async def STAConnect(self):
         self.WLANSTA.active(True)
         await asyncio.sleep(1)
@@ -63,12 +66,16 @@ class Remote:
             Credential = json.load(f) #type: dict
         self.server = Credential.get("server_address") #type: str
         self.token = Credential.get("token") #type: str
+
     async def GetData(self):
         RAW = None
         try:
             gc.collect()
-            RAW = requests.get(f"http://{self.server}/external/api/get?token={self.token}&v3")
-            Returned = (RAW.text, RAW.status_code)
+            RAW = requests.get(f"http://{self.server}/external/api/get?token={self.token}&v4&v6")
+            try:
+                Returned = RAW.json 
+            except ValueError:
+                Returned = None
             return Returned
         except OSError as err:
             print(err)
@@ -76,6 +83,7 @@ class Remote:
         finally:
             if RAW is not None:
                 RAW.close()
+
     async def UpdateData(self,Value: dict):
         RAW = None
         try:
@@ -87,5 +95,6 @@ class Remote:
         finally:
             if RAW is not None:
                 RAW.close()
+
     def CheckConnection(self):
         return self.WLANSTA.isconnected()
