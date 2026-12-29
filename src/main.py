@@ -63,7 +63,7 @@ async def main():
                 pm25=Out.get("PM2.5", 0),
                 pm10=Out.get("PM10", 0),
                 fan_pct=motor.CurrentSpeed,
-                filter_pct=100
+                filter_pct=Out.get("Health", 0)
             )
             if Out.get("LED") == "Green":
                 await led.control([(0, 0, 1, 0.1)])
@@ -79,7 +79,7 @@ async def main():
                         "PM10": Out.get("PM10", 0),
                         "AQI": Out.get("AQI", 0),
                         "STATUS": "Good" if Out.get("LED") == "Green" else "Moderate" if Out.get("LED") == "Yellow" else "Poor",
-                        "HEALTH": 100
+                        "HEALTH": Out.get("Health")
                     })
                     print("BLYNK!")
                     print(ReturnStatus)

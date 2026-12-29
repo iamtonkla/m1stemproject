@@ -1,6 +1,7 @@
 #TODO: Discrete-Time Numerical Integration
 #TODO: Exponential Decay Model & Linear Extrapolation
 #TODO: Cumulative Moving Average (CMA)
+
 class Math:
     def __init__(self, MachineIN: dict | None = None):
         Template = {
@@ -33,6 +34,7 @@ class Math:
             self.MachineOUT.update({"PM10": 0})
             self.MachineOUT.update({"Speed": 0})
             self.MachineOUT.update({"LED": "Red"})
+            self.MachineOUT.update({"Health": 0})
     def RequestData(self):
         self.ema()
         self.epa()
