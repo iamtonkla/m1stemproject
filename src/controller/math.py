@@ -112,14 +112,20 @@ class Math:
 
             AQI25 = round((IHi25 - ILo25) / (Hi25 - Lo25) * (Pollu25 - Lo25) + ILo25)
             AQI10 = round((IHi10 - ILo10) / (Hi10 - Lo10) * (Pollu10 - Lo10) + ILo10)
-
         return(self.OutputUpdate(ResultType = "AQI", Value = max(AQI10, AQI25)))
     def LinearRange(self):
-        Pollu25 = self.Pollu25
-        Clamp = min(max(Pollu25, 12), 150)
-        CalcSpeed = 30 + (((Clamp - 12) * (65 - 30)) / (150 - 12))
-        FanSpeed = round(CalcSpeed)
-        return(self.OutputUpdate(ResultType = "Speed", Value = FanSpeed))
+        if self.MachineIN.get("Mode") == 0:
+            Pollu25 = self.Pollu25
+            Clamp = min(max(Pollu25, 12), 150)
+            CalcSpeed = 30 + (((Clamp - 12) * (65 - 30)) / (150 - 12))
+            self.FanSpeed = round(CalcSpeed)
+            return(self.OutputUpdate(ResultType = "Speed", Value = self.FanSpeed))
+        elif self.MachineIN.get("Mode") == 1:
+            return(self.OutputUpdate(ResultType = "Speed", Value = 30))
+        elif self.MachineIN.get("Mode") == 2:
+            return(self.OutputUpdate(ResultType = "Speed", Value = 45))
+        elif self.MachineIN.get("Mode") == 3:
+            return(self.OutputUpdate(ResultType = "Speed", Value = 65))
     def Hysteresis(self):
         if not hasattr(self, "Status"):
             self.Status = "Green"
@@ -142,3 +148,11 @@ class Math:
                 Status = "Yellow"
         self.Status = Status
         return self.OutputUpdate(ResultType = "LED", Value = Status)
+    def HealthCalc(self):
+        PreviousHealth = self.MachineIN.get("Health")
+        if PreviousHealth:
+            DeltaLoad = self.Pollu25 * (self.FanSpeed / 100) * 0.5
+            Health = max(0, PreviousHealth - ((DeltaLoad / 135000000) * 100))
+            return(self.OutputUpdate(ResultType = "Health", Value = Health))
+        else:
+            return(self.OutputUpdate(ResultType = "Health", Value = 100))

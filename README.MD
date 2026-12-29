@@ -1,1 +1,1 @@
-source code is in .src/
+source code is in src/

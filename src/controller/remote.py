@@ -79,7 +79,7 @@ class Remote:
             return Returned
         except OSError as err:
             print(err)
-            return (None, None)
+            return None
         finally:
             if RAW is not None:
                 RAW.close()

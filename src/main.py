@@ -39,7 +39,8 @@ async def main():
         "PM2.5": TempPm25,
         "PM10": TempPm10,
         "Speed": motor.CurrentSpeed,
-        "mode": "AUTO"
+        "Mode": 0,
+        "Health": 100
     })
     asyncio.create_task(remote.STAConnect())
     UniversalCounter = 0
@@ -53,7 +54,8 @@ async def main():
                 "PM2.5": PM25,
                 "PM10": PM10,
                 "Speed": motor.CurrentSpeed,
-                "mode": "AUTO"
+                "Mode": int(ReceivedData.get("v4", 0)) if ReceivedData else None,
+                "Health": int(ReceivedData.get("v6", 100)) if ReceivedData else None
             })
             oled.status_screen(
                 aqi=Out.get("AQI", 0),
@@ -71,7 +73,7 @@ async def main():
                 await led.control([(1, 0, 0, 0.1)])
             if remote.CheckConnection():
                 if UniversalCounter % 40 == 0 or FirstReach == True:
-                    ReceivedData= await remote.GetData()
+                    ReceivedData = await remote.GetData() or None
                     ReturnStatus = await remote.UpdateData({
                         "PM2.5": Out.get("PM2.5", 0),
                         "PM10": Out.get("PM10", 0),
