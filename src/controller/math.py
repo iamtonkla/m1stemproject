@@ -87,26 +87,26 @@ class Math:
             AQI25 = 500
             AQI10 = 500
         else:
-            if Pollu25 <= 15.0:
+            if 0.0 <= Pollu25 and Pollu25 <= 15.0:
                 Lo25, Hi25, ILo25, IHi25 = 0.0, 15.0, 0, 25
-            elif Pollu25 <= 25.0:
+            elif 15.1 <= Pollu25 and Pollu25 <= 25.0:
                 Lo25, Hi25, ILo25, IHi25 = 15.1, 25.0, 26, 50
-            elif Pollu25 <= 37.5:
+            elif 25.1 <= Pollu25 and Pollu25 <= 37.5:
                 Lo25, Hi25, ILo25, IHi25 = 25.1, 37.5, 51, 100
-            elif Pollu25 <= 75.0:
+            elif 37.6 <= Pollu25 and Pollu25 <= 75.0:
                 Lo25, Hi25, ILo25, IHi25 = 37.6, 75.0, 101, 200
-            elif Pollu25 <= 188.0:
+            elif 75.1 <= Pollu25 and Pollu25 <= 188.0:
                 Lo25, Hi25, ILo25, IHi25 = 75.1, 188.0, 201, 500
 
-            if Pollu10 <= 50:
+            if 0 <= Pollu10 and Pollu10 <= 50:
                 Lo10, Hi10, ILo10, IHi10 = 0, 50, 0, 25
-            elif  Pollu10 <= 80:
+            elif 51 <= Pollu10 and Pollu10 <= 80:
                 Lo10, Hi10, ILo10, IHi10 = 51, 80, 26, 50
-            elif Pollu10 <= 120:
+            elif 81 <= Pollu10 and Pollu10 <= 120:
                 Lo10, Hi10, ILo10, IHi10 = 81, 120, 51, 100
-            elif  Pollu10 <= 180:
+            elif 121 <= Pollu10 and Pollu10 <= 180:
                 Lo10, Hi10, ILo10, IHi10 = 121, 180, 101, 200
-            elif  Pollu10 <= 357:
+            elif 181 <= Pollu10 and Pollu10 <= 357:
                 Lo10, Hi10, ILo10, IHi10 = 181, 357, 201, 500
 
             AQI25 = round((IHi25 - ILo25) / (Hi25 - Lo25) * (Pollu25 - Lo25) + ILo25)
@@ -148,7 +148,7 @@ class Math:
         self.Status = Status
         return self.OutputUpdate(ResultType = "LED", Value = Status)
     def HealthCalc(self):
-        PreviousHealth = self.MachineOUT.get("Health", self.MachineIN.get("Health"))
+        PreviousHealth = self.MachineIN.get("Health")
         if PreviousHealth is not None:
             DeltaLoad = self.Pollu25 * (float(self.MachineOUT.get("Speed", 0) or 0) / 100) * 0.5
             Health = max(0, PreviousHealth - ((DeltaLoad / 135000000) * 100))
