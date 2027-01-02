@@ -55,7 +55,8 @@ async def main():
                 "PM10": PM10,
                 "Speed": motor.CurrentSpeed,
                 "Mode": int(ReceivedData.get("v4", 0)) if ReceivedData else 0,
-                "Health": float(ReceivedData.get("v6", 100)) if ReceivedData else None
+                "Health": float(ReceivedData.get("v6") or 100) if ReceivedData else None
+
             })
             Out = math.RequestData()
             await motor.SetSpeed(Out.get("Speed", 0))
@@ -77,6 +78,7 @@ async def main():
                 if UniversalCounter % 40 == 0 or FirstReach == True:
                     if FirstReach:
                         ReceivedData = await remote.GetData() or None
+                        FirstReach = False
                     ReturnStatus = await remote.UpdateData({
                         "PM2.5": Out.get("PM2.5", 0),
                         "PM10": Out.get("PM10", 0),
