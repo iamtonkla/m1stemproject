@@ -75,6 +75,8 @@ async def main():
                 await led.control([(1, 0, 0, 0.1)])
             if remote.CheckConnection():
                 if UniversalCounter % 40 == 0 or FirstReach == True:
+                    if FirstReach:
+                        ReceivedData = await remote.GetData() or None
                     ReturnStatus = await remote.UpdateData({
                         "PM2.5": Out.get("PM2.5", 0),
                         "PM10": Out.get("PM10", 0),
