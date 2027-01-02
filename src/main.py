@@ -24,7 +24,8 @@ async def welcome():
     await asyncio.gather(
         oled.welcomeling(32, 8, 64, 48, "assets/logo.bin", 5.7),
         buzzer.EasyPlay([("C4", 0.5, 0.01), ("C4", 0.5, 0.01), ("G4", 0.5, 0.01), ("G4", 0.5, 0.01), ("A4", 0.5, 0.01), ("A4", 0.5, 0.01), ("G4", 0.5, 0.01)]),
-        led.control([(1, 0, 0, 0.5), (0, 1, 0, 0.5), (0, 0, 1, 0.5), (1, 1, 1, 0.5)])
+        led.control([(1, 0, 0, 0.5), (0, 1, 0, 0.5), (0, 0, 1, 0.5), (1, 1, 1, 0.5)]),
+        return_exceptions=False
     )
     sensor.flush()
 async def main():
@@ -45,25 +46,26 @@ async def main():
     asyncio.create_task(remote.STAConnect())
     UniversalCounter = 0
     FirstReach = True
+    ReceivedData = None
     while True:
         PM25, PM10 = await sensor.ReadData()
         if PM25 is not None and PM10 is not None:
-            Out = math.RequestData()
-            await motor.SetSpeed(Out.get("Speed", 0))
             math.InputUpdate({
                 "PM2.5": PM25,
                 "PM10": PM10,
                 "Speed": motor.CurrentSpeed,
-                "Mode": int(ReceivedData.get("v4", 0)) if ReceivedData else None,
-                "Health": int(ReceivedData.get("v6", 100)) if ReceivedData else None
+                "Mode": int(ReceivedData.get("v4", 0)) if ReceivedData else 0,
+                "Health": float(ReceivedData.get("v6", 100)) if ReceivedData else None
             })
+            Out = math.RequestData()
+            await motor.SetSpeed(Out.get("Speed", 0))
             oled.status_screen(
                 aqi=Out.get("AQI", 0),
                 status="Good" if Out.get("LED") == "Green" else "Moderate" if Out.get("LED") == "Yellow" else "Poor",
                 pm25=Out.get("PM2.5", 0),
                 pm10=Out.get("PM10", 0),
                 fan_pct=motor.CurrentSpeed,
-                filter_pct=Out.get("Health", 0)
+                filter_pct=int(Out.get("Health", 0))
             )
             if Out.get("LED") == "Green":
                 await led.control([(0, 0, 1, 0.1)])
@@ -73,7 +75,6 @@ async def main():
                 await led.control([(1, 0, 0, 0.1)])
             if remote.CheckConnection():
                 if UniversalCounter % 40 == 0 or FirstReach == True:
-                    ReceivedData = await remote.GetData() or None
                     ReturnStatus = await remote.UpdateData({
                         "PM2.5": Out.get("PM2.5", 0),
                         "PM10": Out.get("PM10", 0),
@@ -81,6 +82,7 @@ async def main():
                         "STATUS": "Good" if Out.get("LED") == "Green" else "Moderate" if Out.get("LED") == "Yellow" else "Poor",
                         "HEALTH": Out.get("Health")
                     })
+                    ReceivedData = await remote.GetData() or None
                     print("BLYNK!")
                     print(ReturnStatus)
                     FirstReach = False

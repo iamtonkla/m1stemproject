@@ -73,7 +73,7 @@ class Remote:
             gc.collect()
             RAW = requests.get(f"http://{self.server}/external/api/get?token={self.token}&v4&v6")
             try:
-                Returned = RAW.json 
+                Returned = RAW.json()
             except ValueError:
                 Returned = None
             return Returned

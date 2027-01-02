@@ -1,14 +1,10 @@
-#TODO: Discrete-Time Numerical Integration
-#TODO: Exponential Decay Model & Linear Extrapolation
-#TODO: Cumulative Moving Average (CMA)
-
 class Math:
     def __init__(self, MachineIN: dict | None = None):
         Template = {
             "PM2.5": 0,
             "PM10": 0,
             "Speed": 0,
-            "mode": ""
+            "Mode": 0
         }
         self.MachineOUT = {
             "AQI": 0,
@@ -40,6 +36,7 @@ class Math:
         self.epa()
         self.LinearRange()
         self.Hysteresis()
+        self.HealthCalc()
         return self.MachineOUT
     def ema(self):
         AlphaUP = 0.3
@@ -152,8 +149,8 @@ class Math:
         return self.OutputUpdate(ResultType = "LED", Value = Status)
     def HealthCalc(self):
         PreviousHealth = self.MachineIN.get("Health")
-        if PreviousHealth:
-            DeltaLoad = self.Pollu25 * (self.FanSpeed / 100) * 0.5
+        if PreviousHealth is not None:
+            DeltaLoad = self.Pollu25 * (float(self.MachineOUT.get("Speed", 0) or 0) / 100) * 0.5
             Health = max(0, PreviousHealth - ((DeltaLoad / 135000000) * 100))
             return(self.OutputUpdate(ResultType = "Health", Value = Health))
         else:
